@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Art Sanat Evi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #fdfaf6; --card-bg: rgba(255, 255, 255, 0.9); --text: #1a1a1a; --text-light: #555;
+            --primary: #8c7b6c; --accent: #10b981; --danger: #ef4444; --border: rgba(229, 231, 235, 0.6);
+        }
+        body.dark-theme {
+            --bg: #0f172a; --card-bg: rgba(31, 41, 55, 0.9); --text: #f9fafb; --text-light: #cbd5e1; --border: rgba(55, 65, 81, 0.6);
+        }
+
+        body { 
+            background-color: var(--bg); 
+            background-image: url('https://www.transparenttextures.com/patterns/canvas-orange.png');
+            background-attachment: fixed;
+            color: var(--text); padding-bottom: 80px; margin: 0; overflow-x: hidden;
+        }
+
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: 0.3s; }
+
+        header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 20px; background: var(--card-bg); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; 
+        }
+
+        .logo { 
+            font-family: 'Dancing Script', cursive; font-size: 28px; font-weight: 700; 
+            animation: rgb-glow 4s linear infinite; letter-spacing: 1px;
+        }
+        @keyframes rgb-glow {
+            0% { color: #ff0000; text-shadow: 0 0 10px #ff0000; }
+            33% { color: #00ff00; text-shadow: 0 0 10px #00ff00; }
+            66% { color: #0000ff; text-shadow: 0 0 10px #0000ff; }
+            100% { color: #ff0000; text-shadow: 0 0 10px #ff0000; }
+        }
+
+        .sidebar { 
+            position: fixed; top: 0; left: -100%; width: 280px; height: 100%; 
+            background: var(--card-bg); backdrop-filter: blur(15px); 
+            z-index: 2005; transition: 0.4s ease-in-out; 
+            padding: 30px 20px; border-right: 1px solid var(--border); box-shadow: 10px 0 30px rgba(0,0,0,0.1);
+        }
+        .sidebar.active { left: 0; }
+        .sidebar-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(2px); display: none; z-index: 2000; 
+        }
+        .sidebar-overlay.active { display: block; }
+        .close-sidebar { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.05); border: none; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text); }
+        .menu-item { display: flex; align-items: center; gap: 15px; padding: 15px; font-weight: 700; cursor: pointer; color: var(--text); border-radius: 12px; margin-bottom: 5px; }
+        .menu-item:hover { background: rgba(0,0,0,0.05); }
+
+        .search-container { padding: 15px 20px; background: var(--card-bg); position: sticky; top: 65px; z-index: 999; border-bottom: 1px solid var(--border); }
+        .search-wrapper { position: relative; display: flex; align-items: center; }
+        .search-input { width: 100%; padding: 12px 15px 12px 40px; border: 1px solid var(--border); border-radius: 15px; background: var(--bg); color: var(--text); outline: none; }
+        .search-icon { position: absolute; left: 15px; color: var(--text-light); }
+
+        .cat-scroll { display: flex; overflow-x: auto; gap: 10px; padding: 15px 0 0 0; }
+        .cat-scroll::-webkit-scrollbar { display: none; }
+        .cat-tag { background: var(--card-bg); padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); white-space: nowrap; color: var(--text); cursor: pointer; }
+        .cat-tag.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .product-card { 
+            background: var(--card-bg); backdrop-filter: blur(10px);
+            border-radius: 20px; padding: 12px; display: flex; gap: 15px; 
+            margin-bottom: 15px; border: 1px solid var(--border); position: relative; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .p-img { width: 90px; height: 90px; border-radius: 12px; object-fit: cover; background: #eee; border: 1px solid var(--border); }
+        .p-info { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .p-info h4 { font-size: 15px; margin: 0 0 5px 0; color: var(--text); }
+        .p-price { font-weight: 800; color: var(--accent); font-size: 16px; margin-top: 5px; }
+        .p-old-price { text-decoration: line-through; color: var(--text-light); font-size: 12px; margin-right: 5px; font-weight: normal; }
+
+        .admin-card { background: var(--card-bg); border: 1px solid var(--border); padding: 20px; border-radius: 20px; margin-bottom: 20px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); margin-bottom: 15px; outline: none; }
+        .btn { background: var(--primary); color: white; border: none; padding: 14px; width: 100%; border-radius: 12px; font-weight: 700; cursor: pointer; }
+        .btn-sm { padding: 8px 12px; font-size: 12px; width: auto; }
+        .edit-form { display: none; margin-top: 15px; padding: 15px; background: rgba(0,0,0,0.03); border-radius: 12px; border: 1px dashed var(--primary); }
+        .edit-form.active { display: block; }
+        .file-label { display: block; background: #eee; color: #333; padding: 15px; text-align: center; border-radius: 12px; cursor: pointer; border: 2px dashed #ccc; margin-bottom: 15px; font-size: 13px; font-weight: 600; }
+        
+        .ai-fab { position: fixed; bottom: 25px; right: 20px; background: var(--primary); color: white; padding: 15px 25px; border-radius: 50px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 25px rgba(0,0,0,0.2); z-index: 1001; border: none; font-weight: 700; cursor: pointer; }
+
+        .out-of-stock { opacity: 0.5; filter: grayscale(1); }
+        .out-of-stock-badge { position: absolute; top: 12px; right: -30px; background: var(--danger); color: white; font-size: 10px; font-weight: 800; padding: 5px 30px; transform: rotate(45deg); z-index: 10; letter-spacing: 1px; }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 0 20px; }
+        .section { display: none; }
+        .section.active { display: block; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <button class="icon-btn" style="background:none; border:none; color:var(--text); font-size:20px; cursor:pointer;" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+        <div class="logo">Happy Art</div>
+        <button class="icon-btn" style="background:none; border:none; color:var(--text); font-size:20px; cursor:pointer;" onclick="toggleTheme()" id="themeBtn"><i class="fa fa-moon"></i></button>
+    </header>
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+        <button class="close-sidebar" onclick="toggleSidebar()"><i class="fa fa-times"></i></button>
+        <h2 style="font-family:'Dancing Script'; font-size:32px; margin-bottom:30px; color:var(--primary)">Menü</h2>
+        <div class="menu-item" onclick="changeSection('menu')"><i class="fa fa-palette" style="color:var(--primary)"></i> QR Menü</div>
+        <div class="menu-item" onclick="changeSection('login')"><i class="fa fa-lock" style="color:var(--primary)"></i> Yönetici Girişi</div>
+    </div>
+
+    <button class="ai-fab" id="aiFab" onclick="changeSection('ai')"><i class="fa fa-wand-magic-sparkles"></i><span>Sanat Danışmanı</span></button>
+
+    <div class="container" style="padding-top:10px;">
+        
+        <div id="section-menu" class="section active">
+            <div class="search-container" style="margin: 0 -20px;">
+                <div class="search-wrapper">
+                    <i class="fa fa-search search-icon"></i>
+                    <input type="text" id="menuSearch" class="search-input" placeholder="İçecek, yiyecek veya obje ara..." onkeyup="render()">
+                </div>
+                <div class="cat-scroll" id="catBar"></div>
+            </div>
+            <div id="productList" style="margin-top:20px;"></div>
+        </div>
+
+        <div id="section-ai" class="section">
+            <div style="background: linear-gradient(135deg, #8c7b6c, #4a3b32); color: white; border-radius: 30px; padding: 40px 20px; text-align: center; position: relative; margin-top:20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                <button onclick="changeSection('menu')" style="position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); border: none; color: white; width: 35px; height: 35px; border-radius: 50%; cursor:pointer;"><i class="fa fa-times"></i></button>
+                <i class="fa fa-robot" style="font-size: 45px; margin-bottom: 15px;"></i>
+                <h2 style="font-family:'Dancing Script'; font-size:32px; margin:0;">Sanat Danışmanı</h2>
+                <div style="text-align:left; margin-top:25px;">
+                    <label style="color:white; font-size:13px; margin-bottom:5px; display:block;">Şu anki ruh halin?</label>
+                    <select id="moodSelect" style="background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.3);">
+                        <option value="Huzurlu">Huzurlu 🌿</option>
+                        <option value="Enerjik">Enerjik ⚡</option>
+                        <option value="Yaratıcı">Yaratıcı 🎨</option>
+                        <option value="Yorgun">Yorgun ☕</option>
+                    </select>
+                    <label style="color:white; font-size:13px; margin-bottom:5px; display:block; margin-top:15px;">Ne arıyorsun?</label>
+                    <select id="typeSelect" style="background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.3);">
+                        <option value="İçecekler">İçecekler 🥤</option>
+                        <option value="Yiyecekler">Atıştırmalıklar 🍪</option>
+                        <option value="Objeler">Boyanacak Objeler 🗿</option>
+                    </select>
+                    <button class="btn" style="background:white; color:#8c7b6c; margin-top:20px; font-size:16px;" onclick="aiSuggest()">Bana Özel Seçimi Yap</button>
+                </div>
+                <div id="aiResult" style="margin-top:25px;"></div>
+            </div>
+        </div>
+
+        <div id="section-login" class="section">
+            <div style="text-align: center; margin-top: 60px; background:var(--card-bg); padding:40px; border-radius:30px; border:1px solid var(--border);">
+                <i class="fa fa-fingerprint" style="font-size: 50px; color: var(--primary); margin-bottom: 25px;"></i>
+                <h3 style="margin-bottom:10px;">Yönetici Girişi</h3>
+                <p style="font-size:13px; color:var(--text-light); margin-bottom:25px;">Düzenleme yapmak için şifrenizi giriniz.</p>
+                <input type="password" id="adminPass" placeholder="Şifre Giriniz" style="text-align:center; font-size:16px; letter-spacing:2px;">
+                <button class="btn" onclick="checkAdmin()">Sisteme Gir</button>
+            </div>
+        </div>
+
+        <div id="section-admin" class="section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin:20px 0 25px 0;">
+                <h2 style="color:var(--primary); margin:0;">Panel</h2>
+                <button onclick="logout()" class="btn btn-sm" style="background:var(--danger); margin:0;">Güvenli Çıkış</button>
+            </div>
+            
+            <div class="admin-card">
+                <h3 style="margin-bottom:15px; font-size:16px;">Yeni Ürün Ekle</h3>
+                <input type="text" id="pName" placeholder="Ürün Adı">
+                <select id="pCatSelect"></select>
+                <input type="number" id="pPrice" placeholder="Satış Fiyatı (₺)">
+                <select id="pMoodSelect">
+                    <option value="Huzurlu">Huzurlu</option>
+                    <option value="Enerjik">Enerjik</option>
+                    <option value="Yaratıcı">Yaratıcı</option>
+                    <option value="Yorgun">Yorgun</option>
+                </select>
+                <input type="file" id="pImgFile" accept="image/*" style="display:none;" onchange="handleImage(this, 'main')">
+                <label for="pImgFile" class="file-label" id="mainLabel"><i class="fa fa-camera" style="font-size:18px; display:block; margin-bottom:5px;"></i> Fotoğraf Ekle / Çek</label>
+                <img id="mainPreview" style="width:100%; height:160px; object-fit:cover; display:none; border-radius:12px; margin-bottom:15px; border:1px solid var(--border);">
+                <button class="btn" onclick="addProduct()">Ürünü Yayına Al</button>
+            </div>
+            
+            <div id="adminProductList"></div>
+        </div>
+    </div>
+
+    <script>
+        const MASTER_PASS = "Anil1905";
+        let tempImg = ""; 
+        let currentFilter = "Tümü";
+
+        // V14 ile veritabanını hatasız Türkçe karakterlerle güncelliyoruz
+        let db = JSON.parse(localStorage.getItem('happyArt_v14')) || {
+            categories: ["İçecekler", "Yiyecekler", "Objeler"],
+            products: [
+                // İÇECEKLER (10)
+                { id: 101, name: "Iced Latte", cat: "İçecekler", price: 95, discountPrice: null, img: "", mood: "Yorgun", stock: true },
+                { id: 102, name: "Caramel Macchiato", cat: "İçecekler", price: 110, discountPrice: 95, img: "", mood: "Enerjik", stock: true },
+                { id: 103, name: "Coca Cola", cat: "İçecekler", price: 65, discountPrice: null, img: "", mood: "Enerjik", stock: true },
+                { id: 104, name: "Ev Yapımı Limonata", cat: "İçecekler", price: 80, discountPrice: null, img: "", mood: "Huzurlu", stock: true },
+                { id: 105, name: "Orman Meyveli Soda", cat: "İçecekler", price: 55, discountPrice: null, img: "", mood: "Enerjik", stock: true },
+                { id: 106, name: "Elma Limon Soda", cat: "İçecekler", price: 55, discountPrice: null, img: "", mood: "Huzurlu", stock: true },
+                { id: 107, name: "Türk Kahvesi", cat: "İçecekler", price: 75, discountPrice: null, img: "", mood: "Yorgun", stock: true },
+                { id: 108, name: "Filtre Kahve", cat: "İçecekler", price: 85, discountPrice: null, img: "", mood: "Yaratıcı", stock: true },
+                { id: 109, name: "Sıcak Çikolata", cat: "İçecekler", price: 100, discountPrice: null, img: "", mood: "Huzurlu", stock: true },
+                { id: 110, name: "Soğuk Çay (Şeftali)", cat: "İçecekler", price: 70, discountPrice: null, img: "", mood: "Enerjik", stock: true },
+
+                // YİYECEKLER (10)
+                { id: 201, name: "Patlamış Mısır", cat: "Yiyecekler", price: 60, discountPrice: null, img: "", mood: "Enerjik", stock: true },
+                { id: 202, name: "Çikolatalı Gofret", cat: "Yiyecekler", price: 40, discountPrice: null, img: "", mood: "Yorgun", stock: true },
+                { id: 203, name: "Çizi Kraker", cat: "Yiyecekler", price: 35, discountPrice: null, img: "", mood: "Enerjik", stock: true },
+                { id: 204, name: "Brownie", cat: "Yiyecekler", price: 110, discountPrice: 95, img: "", mood: "Yaratıcı", stock: true },
+                { id: 205, name: "Karışık Çerez", cat: "Yiyecekler", price: 90, discountPrice: null, img: "", mood: "Huzurlu", stock: true },
+                { id: 206, name: "Havuçlu Kek", cat: "Yiyecekler", price: 95, discountPrice: null, img: "", mood: "Huzurlu", stock: true },
+                { id: 207, name: "Jelibon Tabağı", cat: "Yiyecekler", price: 70, discountPrice: null, img: "", mood: "Enerjik", stock: true },
+                { id: 208, name: "Tuzlu Fıstık", cat: "Yiyecekler", price: 50, discountPrice: null, img: "", mood: "Yorgun", stock: true },
+                { id: 209, name: "Baharatlı Cips", cat: "Yiyecekler", price: 60, discountPrice: null, img: "", mood: "Enerjik", stock: true },
+                { id: 210, name: "Bisküvi Tabağı", cat: "Yiyecekler", price: 45, discountPrice: null, img: "", mood: "Huzurlu", stock: true },
+
+                // OBJELER (10)
+                { id: 301, name: "Astronot Figürü", cat: "Objeler", price: 180, discountPrice: null, img: "", mood: "Yaratıcı", stock: true },
+                { id: 302, name: "Klasik Büst", cat: "Objeler", price: 250, discountPrice: 210, img: "", mood: "Yaratıcı", stock: true },
+                { id: 303, name: "Mini Ayıcık", cat: "Objeler", price: 120, discountPrice: null, img: "", mood: "Huzurlu", stock: true },
+                { id: 304, name: "Kaktüs Saksı", cat: "Objeler", price: 150, discountPrice: null, img: "", mood: "Enerjik", stock: true },
+                { id: 305, name: "Geometrik Aslan", cat: "Objeler", price: 200, discountPrice: null, img: "", mood: "Enerjik", stock: true },
+                { id: 306, name: "Melek Figürü", cat: "Objeler", price: 160, discountPrice: null, img: "", mood: "Huzurlu", stock: true },
+                { id: 307, name: "Deniz Kabuğu Tepsi", cat: "Objeler", price: 180, discountPrice: null, img: "", mood: "Huzurlu", stock: true },
+                { id: 308, name: "Kafatası Obje", cat: "Objeler", price: 190, discountPrice: null, img: "", mood: "Yaratıcı", stock: true },
+                { id: 309, name: "Mini Baykuş", cat: "Objeler", price: 110, discountPrice: null, img: "", mood: "Yorgun", stock: true },
+                { id: 310, name: "Soyut Yüz Heykeli", cat: "Objeler", price: 280, discountPrice: 240, img: "", mood: "Yaratıcı", stock: true }
+            ] 
+        };
+
+        function save() { localStorage.setItem('happyArt_v14', JSON.stringify(db)); render(); }
+
+        // FOTOĞRAF İŞLEME (Base64 Optimizasyonu ile)
+        function handleImage(input, mode, id = null) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 400;
+                    let width = img.width; let height = img.height;
+                    if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+                    canvas.width = width; canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                    
+                    if(mode === 'main') {
+                        tempImg = dataUrl;
+                        document.getElementById('mainPreview').src = dataUrl;
+                        document.getElementById('mainPreview').style.display = 'block';
+                        document.getElementById('mainLabel').innerHTML = '<i class="fa fa-check"></i> Fotoğraf Seçildi';
+                    } else {
+                        document.getElementById('editPrev-' + id).src = dataUrl;
+                        document.getElementById('editPrev-' + id).style.display = 'block';
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ÜRÜN EKLEME
+        function addProduct() {
+            const n = document.getElementById('pName').value;
+            const c = document.getElementById('pCatSelect').value;
+            const p = parseFloat(document.getElementById('pPrice').value);
+            const m = document.getElementById('pMoodSelect').value;
+            
+            if(!n || !p) return alert("Lütfen ürün adı ve fiyatını giriniz.");
+            
+            db.products.unshift({ id: Date.now(), name: n, cat: c, price: p, discountPrice: null, img: tempImg, mood: m, stock: true });
+            
+            // Alanları temizle
+            tempImg = ""; 
+            document.getElementById('pName').value = ""; document.getElementById('pPrice').value = "";
+            document.getElementById('mainPreview').style.display = 'none';
+            document.getElementById('mainLabel').innerHTML = '<i class="fa fa-camera" style="font-size:18px; display:block; margin-bottom:5px;"></i> Fotoğraf Ekle / Çek';
+            
+            save(); alert("Ürün başarıyla yayına alındı!");
+        }
+
+        // ÜRÜN DÜZENLEME
+        function saveEdit(id) {
+            const item = db.products.find(x => x.id === id);
+            item.name = document.getElementById('en-'+id).value;
+            item.price = parseFloat(document.getElementById('ep-'+id).value);
+            item.discountPrice = parseFloat(document.getElementById('ed-'+id).value) || null;
+            item.mood = document.getElementById('em-'+id).value;
+            
+            const prev = document.getElementById('editPrev-'+id).src;
+            if(prev && !prev.includes('via.placeholder')) {
+                item.img = prev;
+            }
+            
+            save(); alert("Değişiklikler kaydedildi!");
+        }
+
+        function toggleStock(id) { const p = db.products.find(x => x.id === id); p.stock = !p.stock; save(); }
+        function deleteProduct(id) { if(confirm("Ürünü tamamen silmek istediğinize emin misiniz?")) { db.products = db.products.filter(p => p.id !== id); save(); } }
+        function toggleEditForm(id) { document.getElementById('ef-'+id).classList.toggle('active'); }
+
+        // ARAYÜZ YÖNETİMİ
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); document.getElementById('overlay').classList.toggle('active'); }
+        function changeSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('section-' + id).classList.add('active');
+            if(document.getElementById('sidebar').classList.contains('active')) toggleSidebar();
+            document.getElementById('aiFab').style.display = (id === 'ai' || id === 'admin') ? 'none' : 'flex';
+            window.scrollTo(0,0);
+        }
+        function checkAdmin() { 
+            if(document.getElementById('adminPass').value === MASTER_PASS) { 
+                changeSection('admin'); document.getElementById('adminPass').value = ""; 
+            } else { alert("Hatalı Şifre!"); } 
+        }
+        function logout() { changeSection('menu'); }
+        function toggleTheme() { document.body.classList.toggle('dark-theme'); }
+
+        // LİSTELEME
+        function render() {
+            const query = document.getElementById('menuSearch').value.toLowerCase();
+            
+            // Müşteri Kategorileri
+            const catBar = document.getElementById('catBar');
+            catBar.innerHTML = `<button class="cat-tag ${currentFilter === 'Tümü' ? 'active' : ''}" onclick="currentFilter='Tümü';render()">Tümü</button>`;
+            db.categories.forEach(c => { catBar.innerHTML += `<button class="cat-tag ${currentFilter === c ? 'active' : ''}" onclick="currentFilter='${c}';render()">${c}</button>`; });
+
+            // Müşteri Ürünleri
+            const pList = document.getElementById('productList');
+            pList.innerHTML = "";
+            const filtered = db.products.filter(p => (currentFilter === "Tümü" || p.cat === currentFilter) && p.name.toLowerCase().includes(query));
+
+            if(filtered.length === 0) {
+                pList.innerHTML = `<p style="text-align:center; color:var(--text-light); margin-top:20px;">Ürün bulunamadı.</p>`;
+            }
+
+            filtered.forEach(p => {
+                pList.innerHTML += `
+                    <div class="product-card ${!p.stock ? 'out-of-stock' : ''}">
+                        ${!p.stock ? '<div class="out-of-stock-badge">TÜKENDİ</div>' : ''}
+                        <img src="${p.img || 'https://via.placeholder.com/100/8c7b6c/ffffff?text=HappyArt'}" class="p-img">
+                        <div class="p-info">
+                            <h4>${p.name}</h4>
+                            <p style="margin:0; font-size:11px; opacity:0.7; color:var(--text-light);">${p.cat} • ${p.mood}</p>
+                            <div class="p-price">${p.discountPrice ? `<span class="p-old-price">${p.price}₺</span>${p.discountPrice}₺` : `${p.price}₺`}</div>
+                        </div>
+                    </div>`;
+            });
+
+            // Admin Kategori Select
+            document.getElementById('pCatSelect').innerHTML = db.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            
+            // Admin Ürün Listesi
+            const adminPList = document.getElementById('adminProductList');
+            adminPList.innerHTML = "<h3 style='margin-bottom:15px; font-size:16px;'>Yayındaki Ürünler</h3>";
+            db.products.forEach(p => {
+                adminPList.innerHTML += `
+                    <div class="admin-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div style="display:flex; gap:12px; align-items:center;">
+                                <img src="${p.img || 'https://via.placeholder.com/50/8c7b6c/fff?text=Art'}" style="width:45px; height:45px; border-radius:8px; object-fit:cover; border:1px solid var(--border);">
+                                <div><b style="font-size:14px; color:var(--text);">${p.name}</b><br><small style="color:var(--text-light);">${p.price}₺ | ${p.mood}</small></div>
+                            </div>
+                            <button class="btn btn-sm" style="margin:0; background:rgba(0,0,0,0.05); color:var(--text);" onclick="toggleEditForm(${p.id})">Düzenle</button>
+                        </div>
+                        
+                        <div id="ef-${p.id}" class="edit-form">
+                            <label style="font-size:12px; font-weight:bold; color:var(--text-light); display:block; margin-bottom:5px;">Ürün Adı</label>
+                            <input type="text" id="en-${p.id}" value="${p.name}">
+                            
+                            <div style="display:flex; gap:10px;">
+                                <div style="flex:1;">
+                                    <label style="font-size:12px; font-weight:bold; color:var(--text-light); display:block; margin-bottom:5px;">Fiyat (₺)</label>
+                                    <input type="number" id="ep-${p.id}" value="${p.price}">
+                                </div>
+                                <div style="flex:1;">
+                                    <label style="font-size:12px; font-weight:bold; color:var(--text-light); display:block; margin-bottom:5px;">İndirim (₺)</label>
+                                    <input type="number" id="ed-${p.id}" value="${p.discountPrice || ''}">
+                                </div>
+                            </div>
+                            
+                            <label style="font-size:12px; font-weight:bold; color:var(--text-light); display:block; margin-bottom:5px;">Ruh Hali</label>
+                            <select id="em-${p.id}">
+                                <option value="Huzurlu" ${p.mood==='Huzurlu'?'selected':''}>Huzurlu</option>
+                                <option value="Enerjik" ${p.mood==='Enerjik'?'selected':''}>Enerjik</option>
+                                <option value="Yaratıcı" ${p.mood==='Yaratıcı'?'selected':''}>Yaratıcı</option>
+                                <option value="Yorgun" ${p.mood==='Yorgun'?'selected':''}>Yorgun</option>
+                            </select>
+
+                            <input type="file" accept="image/*" style="display:none;" id="efile-${p.id}" onchange="handleImage(this, 'edit', ${p.id})">
+                            <label for="efile-${p.id}" class="file-label" style="padding:10px; background:white;"><i class="fa fa-image"></i> Görseli Değiştir</label>
+                            <img id="editPrev-${p.id}" src="${p.img || ''}" style="width:100%; height:120px; object-fit:cover; display:${p.img?'block':'none'}; border-radius:10px; margin-bottom:15px; border:1px solid var(--border);">
+                            
+                            <button class="btn" style="background:${p.stock ? 'var(--danger)' : 'var(--accent)'}; margin-bottom:10px;" onclick="toggleStock(${p.id})">${p.stock ? '<i class="fa fa-times"></i> Tükendi Olarak İşaretle' : '<i class="fa fa-check"></i> Stokta Var Yap'}</button>
+                            
+                            <div style="display:flex; gap:10px;">
+                                <button class="btn" style="background:var(--primary);" onclick="saveEdit(${p.id})">Değişiklikleri Kaydet</button>
+                                <button class="btn" style="background:transparent; color:var(--danger); border:1px solid var(--danger);" onclick="deleteProduct(${p.id})"><i class="fa fa-trash"></i> Sil</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        // SANAT DANIŞMANI (AI)
+        function aiSuggest() {
+            const m = document.getElementById('moodSelect').value;
+            const t = document.getElementById('typeSelect').value;
+            const matches = db.products.filter(p => p.mood === m && p.cat === t && p.stock);
+            
+            if(matches.length > 0) {
+                const p = matches[Math.floor(Math.random() * matches.length)];
+                document.getElementById('aiResult').innerHTML = `
+                    <div class="product-card" style="background:white; color:#333; text-align:left; border:none; box-shadow:0 5px 15px rgba(0,0,0,0.1);">
+                        <img src="${p.img || 'https://via.placeholder.com/100/8c7b6c/ffffff?text=HappyArt'}" class="p-img">
+                        <div class="p-info">
+                            <h4 style="color:#111;">${p.name}</h4>
+                            <p style="margin:0; font-size:11px; color:#666;">Buna bayılacaksın!</p>
+                            <div class="p-price" style="margin-top:8px;">${p.discountPrice || p.price}₺</div>
+                        </div>
+                    </div>`;
+            } else { 
+                document.getElementById('aiResult').innerHTML = "<p style='color:white; font-size:13px; text-align:center;'>Şu an tam olarak bu aradığın kriterde bir şey kalmamış, başka bir mod seçmeyi dener misin?</p>"; 
+            }
+        }
+
+        // Başlangıçta listeyi yükle
+        render();
+    </script>
+</body>
+</html>
